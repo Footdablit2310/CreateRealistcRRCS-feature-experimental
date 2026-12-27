@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 from pathlib import Path
 
 from mc_datagen_py_crrc import (
@@ -115,9 +116,18 @@ def generate(output: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, required=True)
+    default_output = Path("build/generated/resources/crrc")
+    parser.add_argument("--output", type=Path, default=None)
     args = parser.parse_args()
-    generate(args.output.resolve())
+
+    output = args.output if args.output is not None else default_output
+    if args.output is None:
+        logging.warning(
+            "No --output specified; using default output directory: %s",
+            output,
+        )
+
+    generate(output.resolve())
 
 
 if __name__ == "__main__":
